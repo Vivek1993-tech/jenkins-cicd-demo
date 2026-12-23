@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -29,8 +28,8 @@ pipeline {
             steps {
                 echo 'Building application'
 
-                bat 'if not exist index.html exit /b 1'
-                bat 'echo Build completed successfully'
+                sh 'if not exist index.html exit /b 1'
+                sh 'echo Build completed successfully'
             }
         }
 
@@ -38,8 +37,8 @@ pipeline {
             steps {
                 echo 'Testing application'
 
-                bat 'findstr /C:"Hello DevOps Engineer!" index.html'
-                bat 'echo Application test passed'
+                sh 'findstr /C:"Hello DevOps Engineer!" index.html'
+                sh 'echo Application test passed'
             }
         }
 
@@ -47,9 +46,9 @@ pipeline {
             steps {
                 echo 'Packaging application'
 
-                bat 'if not exist build mkdir build'
-                bat 'copy /Y index.html build\\index.html'
-                bat 'copy /Y README.md build\\README.md'
+                sh 'if not exist build mkdir build'
+                sh 'copy /Y index.html build\\index.html'
+                sh 'copy /Y README.md build\\README.md'
             }
         }
 
@@ -57,7 +56,7 @@ pipeline {
             steps {
                 echo 'Deploying application locally'
 
-                bat '''
+                sh '''
                     if not exist "%DEPLOY_DIR%" mkdir "%DEPLOY_DIR%"
                     xcopy /E /I /Y build "%DEPLOY_DIR%"
                 '''
@@ -68,8 +67,8 @@ pipeline {
             steps {
                 echo 'Verifying deployed application'
 
-                bat 'if not exist "%DEPLOY_DIR%\\index.html" exit /b 1'
-                bat 'findstr /C:"Hello DevOps Engineer!" "%DEPLOY_DIR%\\index.html"'
+                sh 'if not exist "%DEPLOY_DIR%\\index.html" exit /b 1'
+                sh 'findstr /C:"Hello DevOps Engineer!" "%DEPLOY_DIR%\\index.html"'
             }
         }
     }
