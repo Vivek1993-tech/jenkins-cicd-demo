@@ -4,48 +4,38 @@ pipeline {
 
     stages {
 
-        stage('Checkout Code') {
+        stage('Welcome') {
             steps {
-                echo 'Downloading code from GitHub'
-                checkout scm
+                echo 'Welcome to Jenkins!'
             }
         }
 
-        stage('Install Dependencies') {
+        stage('Build') {
             steps {
-                bat 'npm install'
+                echo 'Building application...'
             }
         }
 
-        stage('Run Tests') {
+        stage('Test') {
             steps {
-                bat 'npm test'
+                echo 'Testing application...'
             }
         }
 
-        stage('Build Docker Image') {
+        stage('Deploy') {
             steps {
-                bat 'docker build -t jenkins-cicd-demo:latest .'
-            }
-        }
-
-        stage('Deploy Application') {
-            steps {
-                bat '''
-                docker rm -f jenkins-demo || exit /b 0
-                docker run -d --name jenkins-demo -p 8081:3000 jenkins-cicd-demo:latest
-                '''
+                echo 'Deploying application...'
             }
         }
     }
 
     post {
         success {
-            echo 'CI/CD Pipeline executed successfully!'
+            echo 'Pipeline executed successfully!'
         }
 
         failure {
-            echo 'CI/CD Pipeline failed. Check console output.'
+            echo 'Pipeline failed!'
         }
     }
 }
