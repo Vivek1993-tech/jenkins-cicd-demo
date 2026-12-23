@@ -1,89 +1,51 @@
+
 pipeline {
     agent any
 
-    triggers {
-        pollSCM('H/2 * * * *')
-    }
-
-    environment {
-        APP_NAME = 'jenkins-cicd-lab'
-        DEPLOY_DIR = 'C:\\jenkins-lab\\deploy'
-    }
-
-    options {
-        timestamps()
-    }
-
     stages {
 
-        stage('Checkout') {
+        stage('Checkout Code') {
             steps {
-                echo 'Downloading source code from GitHub'
-
+                echo 'Downloading code from GitHub'
                 checkout scm
             }
         }
 
-        stage('Build') {
+        stage('Install Dependencies') {
             steps {
-                echo 'Building application'
-
-                sh 'if not exist index.html exit /b 1'
-                sh 'echo Build completed successfully'
+                bat 'npm install'
             }
         }
 
-        stage('Test') {
+        stage('Run Tests') {
             steps {
-                echo 'Testing application'
-
-                sh 'findstr /C:"Hello DevOps Engineer!" index.html'
-                sh 'echo Application test passed'
+                bat 'npm test'
             }
         }
 
-        stage('Package') {
+        stage('Build Docker Image') {
             steps {
-                echo 'Packaging application'
-
-                sh 'if not exist build mkdir build'
-                sh 'copy /Y index.html build\\index.html'
-                sh 'copy /Y README.md build\\README.md'
+                bat 'docker build -t jenkins-cicd-demo:latest .'
             }
         }
 
-        stage('Deploy') {
+        stage('Deploy Application') {
             steps {
-                echo 'Deploying application locally'
-
-                sh '''
-                    if not exist "%DEPLOY_DIR%" mkdir "%DEPLOY_DIR%"
-                    xcopy /E /I /Y build "%DEPLOY_DIR%"
+                bat '''
+                docker rm -f jenkins-demo || exit /b 0
+                docker run -d --name jenkins-demo -p 8081:3000 jenkins-cicd-demo:latest
                 '''
-            }
-        }
-
-        stage('Verify Deployment') {
-            steps {
-                echo 'Verifying deployed application'
-
-                sh 'if not exist "%DEPLOY_DIR%\\index.html" exit /b 1'
-                sh 'findstr /C:"Hello DevOps Engineer!" "%DEPLOY_DIR%\\index.html"'
             }
         }
     }
 
     post {
         success {
-            echo 'SUCCESS: Jenkins CI/CD completed!'
+            echo 'CI/CD Pipeline executed successfully!'
         }
 
         failure {
-            echo 'FAILURE: Check Jenkins Console Output.'
-        }
-
-        always {
-            echo 'Pipeline execution finished.'
+            echo 'CI/CD Pipeline failed. Check console output.'
         }
     }
 }
