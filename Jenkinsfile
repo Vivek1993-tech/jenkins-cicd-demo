@@ -8,11 +8,11 @@ pipeline {
             steps {
                 script {
                     if (isUnix()) {
-                        sh 'echo Jenkins is running on Linux'
+                        sh 'echo Jenkins is running on Linux. This is my Linux Machine.'
                         sh 'whoami'
                         sh 'pwd'
                     } else {
-                        bat 'echo Jenkins is running on Windows'
+                        bat 'echo Jenkins is running on Windows. This is my Windows Machine.'
                         bat 'whoami'
                         bat 'cd'
                     }
@@ -61,7 +61,7 @@ pipeline {
         success {
             echo 'Pipeline completed successfully!'
         }
-
+ss
         failure {
             echo 'Pipeline failed!'
         }
