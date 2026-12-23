@@ -61,7 +61,6 @@ pipeline {
         success {
             echo 'Pipeline completed successfully!'
         }
-ss
         failure {
             echo 'Pipeline failed!'
         }
